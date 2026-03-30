@@ -1,0 +1,91 @@
+.block-container {
+    padding-top: 2.4rem;
+    padding-bottom: 2rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
+    max-width: 1450px;
+}
+
+.hero-box {
+    background: transparent;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    margin-top: 0.2rem;
+    margin-bottom: 1.4rem;
+}
+
+.hero-title {
+    font-size: 2.1rem;
+    font-weight: 800;
+    color: #f8fafc;
+    margin-bottom: 0.35rem;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+
+.hero-subtitle {
+    font-size: 0.95rem;
+    color: #94a3b8;
+    line-height: 1.5;
+    max-width: 720px;
+}
+
+.section-title {
+    font-size: 1.04rem;
+    font-weight: 600;
+    margin-top: 0.4rem;
+    margin-bottom: 0.9rem;
+    color: #f8fafc;
+    letter-spacing: -0.01em;
+}
+
+.insight-box {
+    background: linear-gradient(135deg, rgba(17,24,39,0.9) 0%, rgba(31,41,55,0.9) 100%);
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.06);
+    margin-bottom: 10px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.10);
+}
+
+/* Streamlit metric cards */
+[data-testid="stMetric"] {
+    background: linear-gradient(135deg, rgba(17,24,39,0.86) 0%, rgba(31,41,55,0.86) 100%);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 18px;
+    padding: 14px 16px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    min-height: 122px;
+}
+
+[data-testid="stMetricLabel"] {
+    color: #94a3b8 !important;
+    font-weight: 500;
+}
+
+[data-testid="stMetricValue"] {
+    color: #f8fafc !important;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+[data-testid="stMetricDelta"] {
+    font-weight: 500;
+}
+
+/* Plotly chart wrappers */
+[data-testid="stPlotlyChart"] {
+    background: rgba(15,23,42,0.35);
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: 18px;
+    padding: 8px;
+    margin-bottom: 0.8rem;
+}
+
+/* Dataframe container */
+[data-testid="stDataFrame"] {
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    overflow: hidden;
+}
