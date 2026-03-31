@@ -1,6 +1,12 @@
 import streamlit as st
 
-from utils.constants import APP_TITLE, APP_ICON
+from utils.constants import (
+    APP_TITLE,
+    APP_ICON,
+    BUILT_IN_DATASETS,
+    DEFAULT_DATASET_LABEL,
+    DEFAULT_STARTING_BALANCE,
+)
 from utils.data_loader import load_csv_data, validate_required_columns, clean_trade_data, apply_filters
 from utils.metrics import (
     calculate_metrics,
@@ -36,17 +42,23 @@ def configure_page():
     )
 
 
-def render_sidebar(df):
+def render_sidebar(df, selected_dataset_label):
     st.sidebar.title("Controls")
-    st.sidebar.markdown("Upload your trade file or use the sample data.")
+    st.sidebar.markdown("Choose a built-in backtest dataset or upload your own CSV.")
 
-    with open("sample_trades.csv", "rb") as f:
-        st.sidebar.download_button(
-            label="Download CSV Template",
-            data=f,
-            file_name="sample_trades.csv",
-            mime="text/csv"
-        )
+    # Download currently selected built-in dataset
+    if selected_dataset_label in BUILT_IN_DATASETS:
+        dataset_file = BUILT_IN_DATASETS[selected_dataset_label]
+        try:
+            with open(dataset_file, "rb") as f:
+                st.sidebar.download_button(
+                    label="Download Selected Dataset",
+                    data=f,
+                    file_name=dataset_file,
+                    mime="text/csv"
+                )
+        except FileNotFoundError:
+            st.sidebar.warning(f"Dataset file not found: {dataset_file}")
 
     st.sidebar.markdown("---")
     st.sidebar.subheader("Account Settings")
@@ -54,7 +66,7 @@ def render_sidebar(df):
     starting_balance = st.sidebar.number_input(
         "Starting Balance ($)",
         min_value=100.0,
-        value=10000.0,
+        value=DEFAULT_STARTING_BALANCE,
         step=100.0,
         help="Used to calculate account-based metrics like Net P&L %, Max Drawdown %, and Ending Balance."
     )
@@ -86,7 +98,7 @@ def render_top_header(metrics, starting_balance):
     with left_col:
         render_hero(
             f"📈 {APP_TITLE}",
-            "A clean trading performance dashboard for reviewing edge, consistency, and results."
+            f"A clean trading performance dashboard for reviewing edge, consistency, and results."
         )
 
     with right_col:
@@ -288,15 +300,31 @@ def main():
     configure_page()
     load_css()
 
-    uploaded_file = st.sidebar.file_uploader("Upload CSV", type=["csv"])
+    st.sidebar.subheader("Dataset Source")
+
+    selected_dataset_label = st.sidebar.selectbox(
+        "Choose Built-in Dataset",
+        options=list(BUILT_IN_DATASETS.keys()),
+        index=list(BUILT_IN_DATASETS.keys()).index(DEFAULT_DATASET_LABEL),
+        help="Choose one of your built-in backtest datasets."
+    )
+
+    uploaded_file = st.sidebar.file_uploader(
+        "Or Upload Custom CSV",
+        type=["csv"],
+        help="If you upload a CSV, it will override the built-in dataset selection."
+    )
 
     try:
-        raw_df, _ = load_csv_data(uploaded_file)
+        raw_df, _ = load_csv_data(
+            uploaded_file=uploaded_file,
+            dataset_label=selected_dataset_label
+        )
 
         validate_required_columns(raw_df)
         cleaned_df = clean_trade_data(raw_df)
 
-        starting_balance, selected_symbol, date_range = render_sidebar(cleaned_df)
+        starting_balance, selected_symbol, date_range = render_sidebar(cleaned_df, selected_dataset_label)
         filtered_df = apply_filters(cleaned_df, selected_symbol, date_range)
 
         if filtered_df.empty:
@@ -328,7 +356,7 @@ def main():
         render_trade_log(filtered_df)
 
         st.markdown("---")
-        st.caption("Built with Streamlit, Pandas, and Plotly • EdgeStats V3.6")
+        st.caption("Built with Streamlit, Pandas, and Plotly • EdgeStats V3.8")
 
     except ValueError as e:
         st.error(str(e))

@@ -102,21 +102,3 @@ def render_trade_log(df):
     )
 
     st.dataframe(styled_df, use_container_width=True, height=table_height)
-
-def render_plain_balance(label, value, delta):
-    delta_color = "#22c55e" if delta >= 0 else "#ef4444"
-    delta_prefix = "+" if delta >= 0 else ""
-
-    st.markdown(f"""
-        <div style="text-align:right; margin-top:0.15rem;">
-            <div style="font-size:0.82rem; color:#94a3b8; margin-bottom:0.15rem;">
-                {label}
-            </div>
-            <div style="font-size:1.55rem; font-weight:700; color:#f8fafc; line-height:1.1;">
-                ${value:,.2f}
-            </div>
-            <div style="font-size:0.88rem; color:{delta_color}; margin-top:0.2rem;">
-                {delta_prefix}${delta:,.2f}
-            </div>
-        </div>
-    """, unsafe_allow_html=True)

@@ -1,12 +1,18 @@
 import pandas as pd
 from pathlib import Path
 
-from utils.constants import REQUIRED_COLUMNS, SAMPLE_CSV_FILE
+from utils.constants import REQUIRED_COLUMNS, BUILT_IN_DATASETS, DEFAULT_DATASET_LABEL
 
 
-def load_csv_data(uploaded_file):
+def load_csv_data(uploaded_file=None, dataset_label=None):
     """
-    Load CSV from uploaded file or fallback sample CSV file.
+    Load CSV from uploaded file or selected built-in dataset.
+
+    Priority:
+    1. uploaded_file (if provided)
+    2. selected built-in dataset
+    3. default built-in dataset
+
     Returns:
         df (pd.DataFrame)
         source_label (str)
@@ -16,19 +22,27 @@ def load_csv_data(uploaded_file):
             df = pd.read_csv(uploaded_file)
             return df, "uploaded"
 
-        sample_path = Path(SAMPLE_CSV_FILE)
+        selected_label = dataset_label or DEFAULT_DATASET_LABEL
 
-        if not sample_path.exists():
+        if selected_label not in BUILT_IN_DATASETS:
             raise ValueError(
-                f"Sample file not found: {SAMPLE_CSV_FILE}. "
-                "Please create sample_trades.csv in the project root."
+                f"Unknown dataset selected: {selected_label}. "
+                f"Available datasets: {', '.join(BUILT_IN_DATASETS.keys())}"
             )
 
-        df = pd.read_csv(sample_path)
-        return df, "sample"
+        dataset_path = Path(BUILT_IN_DATASETS[selected_label])
+
+        if not dataset_path.exists():
+            raise ValueError(
+                f"Built-in dataset file not found: {dataset_path.name}. "
+                "Please ensure the CSV exists in the project root."
+            )
+
+        df = pd.read_csv(dataset_path)
+        return df, selected_label
 
     except pd.errors.EmptyDataError:
-        raise ValueError("The uploaded CSV file is empty.")
+        raise ValueError("The selected or uploaded CSV file is empty.")
     except Exception as e:
         raise ValueError(f"Unable to read the CSV file: {e}")
 
@@ -69,14 +83,11 @@ def clean_trade_data(df):
     working_df["r_multiple"] = pd.to_numeric(working_df["r_multiple"], errors="coerce")
     working_df["pnl_amount"] = pd.to_numeric(working_df["pnl_amount"], errors="coerce")
 
-    # Drop invalid rows
+    # Drop invalid rows only
     working_df = working_df.dropna(subset=["date", "symbol", "r_multiple", "pnl_amount"])
 
     # Remove blank symbols after cleanup
     working_df = working_df[working_df["symbol"] != ""]
-
-    # Remove exact duplicates
-    working_df = working_df.drop_duplicates()
 
     if working_df.empty:
         raise ValueError(

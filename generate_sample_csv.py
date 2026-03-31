@@ -10,7 +10,7 @@ END_DATE = datetime(2025, 12, 31)
 # =========================
 # MAIN ADAPTIVE SETTINGS
 # =========================
-ACCOUNT_BALANCE = 10000        # Change this only
+ACCOUNT_BALANCE = 100000        # Change this only
 RISK_PERCENT = 1.0             # 1% risk per trade
 RISK_VARIATION = 0.15          # ±15% random variation around base risk
 
